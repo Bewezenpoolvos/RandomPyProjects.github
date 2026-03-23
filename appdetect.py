@@ -1,30 +1,63 @@
-import psutil #you will need to download this ting in windows cmd if you dont have it
-import time #you will need to download this ting in windows cmd if you dont have it
-import random #you will need to download this ting in windows cmd if you dont have it
-import tkinter as tk #you will need to download this ting in windows cmd if you dont have it
-import pyautogui #you will need to download this ting in windows cmd if you dont have it
-import win32gui #you will need to download this ting in windows cmd if you dont have it
-import win32process #you will need to download this ting in windows cmd if you dont have it
-import threading #you will need to download this ting in windows cmd if you dont have it
+"""
+Fake Windows Security Prank Tool 😈
 
-# --------------------------------------------
-# Functie: detect visible apps
-# --------------------------------------------
+Features:
+- Detects newly opened apps (only visible windows)
+- Shows fake Windows Defender-style warnings
+- Random popups for realism
+- "No" button closes the app using Alt+F4
+- Fake scanning loading bar
+
+WARNING:
+For educational / prank purposes only.
+Do NOT use on important systems.
+"""
+
+import psutil              # Used to get running processes
+import time
+import random
+import tkinter as tk       # Used for GUI popups
+import pyautogui           # Used to send keyboard inputs (Alt+F4)
+import win32gui            # Used to detect visible windows
+import win32process
+import threading
+
+
+# --------------------------------------------------
+# Function: Get all visible window process IDs
+# --------------------------------------------------
 def get_visible_pids():
+    """
+    Returns a set of process IDs (PIDs) that currently
+    have a visible window on the screen.
+    """
+
     visible_pids = set()
 
     def callback(hwnd, _):
+        # hwnd = window handle
+        # Check if the window is visible
         if win32gui.IsWindowVisible(hwnd):
             _, pid = win32process.GetWindowThreadProcessId(hwnd)
             visible_pids.add(pid)
 
+    # Loop over all windows
     win32gui.EnumWindows(callback, None)
+
     return visible_pids
 
-# --------------------------------------------
-# Functie: fake Windows Defender popup
-# --------------------------------------------
+
+# --------------------------------------------------
+# Function: Fake Windows Defender popup
+# --------------------------------------------------
 def show_fake_defender(app_name):
+    """
+    Shows a fake Windows Security popup.
+
+    Returns:
+        "yes" or "no" depending on user click
+    """
+
     result = {"choice": None}
 
     def yes():
@@ -37,90 +70,117 @@ def show_fake_defender(app_name):
 
     popup = tk.Tk()
     popup.title("Windows Security")
-    popup.geometry("400x150")
+    popup.geometry("420x170")
     popup.resizable(False, False)
 
+    # Random messages for realism
     messages = [
         f"Windows Defender has blocked {app_name}.",
-        f"{app_name} is an unknown app and might harm your device.",
+        f"{app_name} is an unknown application and may harm your device.",
         f"Do you want to allow {app_name} to run?",
+        f"Security warning: {app_name} is not recognized.",
     ]
 
-    # Label
-    tk.Label(
+    label = tk.Label(
         popup,
         text=random.choice(messages),
         font=("Segoe UI", 10),
         wraplength=380,
         justify="left",
-        padx=10,
+        padx=15,
         pady=20
-    ).pack()
+    )
+    label.pack()
 
-    # Buttons frame
+    # Buttons
     btn_frame = tk.Frame(popup)
     btn_frame.pack(pady=10)
-    tk.Button(btn_frame, text="Yes", width=10, command=yes).pack(side="left", padx=5)
-    tk.Button(btn_frame, text="No", width=10, command=no).pack(side="right", padx=5)
+
+    tk.Button(btn_frame, text="Yes", width=12, command=yes).pack(side="left", padx=5)
+    tk.Button(btn_frame, text="No", width=12, command=no).pack(side="right", padx=5)
 
     popup.mainloop()
+
     return result["choice"]
 
-# --------------------------------------------
-# Functie: fake loading bar (optional)
-# --------------------------------------------
+
+# --------------------------------------------------
+# Function: Fake loading bar (virus scan)
+# --------------------------------------------------
 def fake_loading_bar():
+    """
+    Shows a fake "Scanning for threats..." window
+    with a moving progress bar.
+    """
+
     bar = tk.Tk()
-    bar.title("Scanning for threats...")
-    bar.geometry("400x100")
+    bar.title("Windows Security Scan")
+    bar.geometry("420x120")
     bar.resizable(False, False)
 
-    tk.Label(bar, text="Scanning...", font=("Segoe UI", 10)).pack(pady=5)
+    tk.Label(bar, text="Scanning for threats...", font=("Segoe UI", 10)).pack(pady=5)
+
     canvas = tk.Canvas(bar, width=350, height=20, bg="white")
     canvas.pack(pady=10)
+
+    # Create progress bar rectangle
     rect = canvas.create_rectangle(0, 0, 0, 20, fill="#4CAF50")
 
+    # Animate the loading bar
     for i in range(0, 351, 10):
         canvas.coords(rect, 0, 0, i, 20)
         bar.update()
-        time.sleep(random.uniform(0.05, 0.2))
+        time.sleep(random.uniform(0.05, 0.15))  # Random speed for realism
 
     bar.destroy()
 
-# --------------------------------------------
-# Main script
-# --------------------------------------------
-known = set()
+
+# --------------------------------------------------
+# MAIN LOOP
+# --------------------------------------------------
+
+print("Prank tool started...  (Press Ctrl+C to stop)")
+time.sleep(3)  # Give user time before script starts
+
+known = set()  # Store known processes
 
 while True:
+    # Get currently visible apps
     visible = get_visible_pids()
-    new = visible - known
 
-    for pid in new:
+    # Detect newly opened apps
+    new_processes = visible - known
+
+    for pid in new_processes:
         try:
-            p = psutil.Process(pid)
-            name = p.name()
+            process = psutil.Process(pid)
+            app_name = process.name()
 
-            # simpel filter to not detect explorer/cmd 
-            if name.lower() in ["explorer.exe", "cmd.exe"]:
+            # Skip important/basic Windows processes
+            if app_name.lower() in ["explorer.exe", "cmd.exe"]:
                 continue
 
-            # 50% chance of popup
-            if random.random() < 0.5:
-                # fake loading bar in aparte thread
-                t = threading.Thread(target=fake_loading_bar)
-                t.start()
-                t.join()
+            # Random chance (60%) to trigger prank
+            if random.random() < 0.6:
 
-                # show fake popup
-                choice = show_fake_defender(name)
+                # Run fake loading bar first
+                loading_thread = threading.Thread(target=fake_loading_bar)
+                loading_thread.start()
+                loading_thread.join()
 
+                # Show fake warning popup
+                choice = show_fake_defender(app_name)
+
+                # If user clicks "No", close the app
                 if choice == "no":
                     time.sleep(0.3)
                     pyautogui.hotkey("alt", "f4")
 
-        except:
+        except Exception as e:
+            # Ignore errors (some processes are protected)
             pass
 
+    # Update known processes
     known = visible
+
     time.sleep(1)
