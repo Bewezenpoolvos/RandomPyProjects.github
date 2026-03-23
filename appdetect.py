@@ -1,5 +1,5 @@
 """
-Fake Windows Security Prank Tool 😈
+Fake Windows Security Prank Tool 
 
 Features:
 - Detects newly opened apps (only visible windows)
