@@ -1,11 +1,11 @@
-import psutil
-import time
-import random
-import tkinter as tk
-import pyautogui
-import win32gui
-import win32process
-import threading
+import psutil #you will need to download this ting in windows cmd if you dont have it
+import time #you will need to download this ting in windows cmd if you dont have it
+import random #you will need to download this ting in windows cmd if you dont have it
+import tkinter as tk #you will need to download this ting in windows cmd if you dont have it
+import pyautogui #you will need to download this ting in windows cmd if you dont have it
+import win32gui #you will need to download this ting in windows cmd if you dont have it
+import win32process #you will need to download this ting in windows cmd if you dont have it
+import threading #you will need to download this ting in windows cmd if you dont have it
 
 # --------------------------------------------
 # Functie: detect visible apps
